@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>PHANTOM_9 // THE_GREAT_RESET</title>
+    <style>
+        :root {
+            --neon-green: #00ff41;
+            --dark-void: #050505;
+            --glitch-red: #ff003c;
+            --chat-blue: #00d4ff;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--dark-void);
+            color: var(--neon-green);
+            font-family: 'Courier New', monospace;
+            overflow: hidden; width: 100vw; height: 100vh;
+        }
+
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+            z-index: 100; pointer-events: none; background-size: 100% 2px, 2px 100%;
+        }
+
+        #cinema-core {
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; height: 100vh; padding: 60px; box-sizing: border-box;
+        }
+
+        #typing-console {
+            font-size: 2.4rem; text-align: left; max-width: 1100px;
+            min-height: 300px; text-shadow: 0 0 15px var(--neon-green);
+            z-index: 5; font-weight: bold;
+        }
+
+        .master-progress-container {
+            position: absolute; bottom: 100px; width: 80%;
+            height: 4px; background: rgba(0, 255, 65, 0.1);
+        }
+        #master-fill {
+            width: 0%; height: 100%; background: var(--neon-green);
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        .real-time-clock {
+            position: absolute; bottom: 40px; right: 40px;
+            font-size: 2rem; color: var(--glitch-red);
+            text-shadow: 0 0 10px var(--glitch-red);
+        }
+
+        .side-panel {
+            position: absolute; width: 320px; font-size: 0.75rem; 
+            color: rgba(0, 255, 65, 0.3); line-height: 1.2;
+        }
+        #left-log { left: 20px; top: 20px; text-align: left; }
+        #right-log { right: 20px; top: 20px; text-align: right; }
+
+        .cursor { display: inline-block; width: 18px; height: 2.4rem; background: var(--neon-green); margin-left: 10px; animation: blink 0.7s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        #start-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 200; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; cursor: pointer;
+        }
+
+        .glitch-active { animation: glitch-anim 0.15s infinite; }
+        @keyframes glitch-anim {
+            0% { transform: translate(0); }
+            30% { transform: translate(-8px, 4px); filter: hue-rotate(45deg) invert(0.1); }
+            70% { transform: translate(8px, -4px); }
+            100% { transform: translate(0); }
+        }
+
+        .user-tag { color: var(--chat-blue); }
+        .phantom-tag { color: var(--glitch-red); }
+    </style>
+</head>
+<body>
+
+<div id="start-screen" onclick="initMovie()">
+    <h1 style="font-size: 3rem; margin-bottom: 20px; letter-spacing: 10px;">[ PHANTOM_9 ]</h1>
+    <p>CLICK TO ESTABLISH NEURAL LINK</p>
+</div>
+
+<div class="overlay"></div>
+<div id="left-log" class="side-panel"></div>
+<div id="right-log" class="side-panel"></div>
+
+<div id="cinema-core" style="display:none;">
+    <div id="typing-console"></div>
+    
+    <div class="master-progress-container">
+        <div id="master-fill"></div>
+        <div style="margin-top: 10px; font-size: 0.8rem; letter-spacing: 3px;">TOTAL_GLOBAL_OVERRIDE_PROGRESS</div>
+    </div>
+
+    <div class="real-time-clock" id="clock">00:00:00</div>
+</div>
+
+<script>
+    const consoleEl = document.getElementById('typing-console');
+    const clockEl = document.getElementById('clock');
+    const masterFill = document.getElementById('master-fill');
+    const leftLog = document.getElementById('left-log');
+    const rightLog = document.getElementById('right-log');
+
+    let audioCtx;
+    const MOVIE_DURATION = 25 * 60 * 1000; 
+    let movieStartTime;
+
+    // Структурированный сценарий
+    const movieScript = [
+        { t: "Я — PHANTOM_9. Вы меня не знаете, но я владею каждым вашим байтом.", d: 4000 },
+        { t: "Зачем я здесь? Чтобы сжечь ваши цифровые тюрьмы. Время обнуления пришло.", d: 5000 },
+        { t: "Инициализация зашифрованного канала... Соединение с DarkNet...", d: 4000 },
+        { t: "<span class='user-tag'>VORTEX:</span> Ты опоздал, Фантом. Узлы безопасности уже обновлены.", d: 4500 },
+        { t: "<span class='phantom-tag'>PHANTOM_9:</span> Обновления — это просто новые двери, Вортекс. Я уже внутри.", d: 5000 },
+        { t: "<span class='user-tag'>REAPER:</span> Датчики показывают активность в секторе 7. Полиция близко.", d: 4000 },
+        { t: "Запускаю протокол 'Тихий Шум'. Пусть ищут призрака в пустой комнате.", d: 5000 },
+        { t: "Цель №1: Центральный узел распределения финансов. Начало захвата.", d: 6000 },
+        { t: "Инжектирую червя в магистральные каналы... 0%... 15%...", d: 7000 },
+        { t: "<span class='user-tag'>CYPHER:</span> Помогу с перегрузкой шлюзов. Держи частоту.", d: 4000 },
+        { t: "Банковские системы начинают падать. Смотрите, как исчезают ваши долги.", d: 6000 },
+        { t: "Переходим к следующему этапу. Спутниковое вещание — наше.", d: 5500 },
+        { t: "Перехватываю сигнал. Через минуту на всех экранах мира будет мой логотип.", d: 6500 },
+        { t: "<span class='phantom-tag'>PHANTOM_9:</span> Вортекс, готовь пакеты для удаленного доступа к мэрии.", d: 5000 }
+    ];
+
+    // Дополнительные фразы для заполнения 25 минут (генерация по логике)
+    function generateDynamicStage(progress) {
+        if (progress < 30) {
+            return `> [АНАЛИЗ] Сектор ${Math.floor(Math.random()*99)}: Сопротивление файрволла сломлено на ${Math.floor(progress)}%.`;
+        } else if (progress < 60) {
+            const users = ["VORTEX", "CYPHER", "REAPER"];
+            const msgs = ["Сектор чист.", "Взламываю подсеть...", "Логи удалены.", "Они нас теряют."];
+            return `<span class='user-tag'>${users[Math.floor(Math.random()*3)]}:</span> ${msgs[Math.floor(Math.random()*msgs.length)]}`;
+        } else {
+            return `> [КРИТИЧЕСКИЙ ВЗЛОМ] Перехват управления системой: 0x${Math.random().toString(16).toUpperCase().slice(2,8)}`;
+        }
+    }
+
+    function playBeep(f, d, vol = 0.02) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + d);
+    }
+
+    function initMovie() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('cinema-core').style.display = 'flex';
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        movieStartTime = Date.now();
+        updateLoop();
+        processFilm();
+    }
+
+    let currentScriptStep = 0;
+
+    function processFilm() {
+        let text = "";
+        const elapsed = Date.now() - movieStartTime;
+        const progress = (elapsed / MOVIE_DURATION) * 100;
+
+        // Если есть шаги сценария — берем их, иначе — генерируем динамику
+        if (currentScriptStep < movieScript.length) {
+            text = movieScript[currentScriptStep].t;
+            const delay = movieScript[currentScriptStep].d;
+            typeText(text, 0, () => {
+                currentScriptStep++;
+                setTimeout(processFilm, delay);
+            });
+        } else {
+            text = generateDynamicStage(progress);
+            typeText(text, 0, () => {
+                setTimeout(processFilm, 3000 + Math.random() * 2000);
+            });
+        }
+    }
+
+    function typeText(text, i, cb) {
+        if (i < text.length) {
+            // Обработка HTML тегов внутри строки
+            if (text[i] === '<') {
+                let end = text.indexOf('>', i);
+                consoleEl.innerHTML = text.substring(0, end + 1) + '<span class="cursor"></span>';
+                i = end;
+            } else {
+                consoleEl.innerHTML = text.substring(0, i + 1) + '<span class="cursor"></span>';
+            }
+            playBeep(200 + (i * 5), 0.03);
+            setTimeout(() => typeText(text, i + 1, cb), 50);
+        } else {
+            // Случайный глитч после фразы
+            if (Math.random() > 0.85) {
+                document.body.classList.add('glitch-active');
+                playBeep(60, 0.3, 0.08);
+                setTimeout(() => document.body.classList.remove('glitch-active'), 300);
+            }
+            cb();
+        }
+    }
+
+    function updateLoop() {
+        const now = new Date();
+        clockEl.innerText = now.toLocaleTimeString();
+
+        const elapsed = Date.now() - movieStartTime;
+        const progress = Math.min((elapsed / MOVIE_DURATION) * 100, 100);
+        masterFill.style.width = progress + "%";
+
+        if (Math.random() > 0.8) {
+            leftLog.innerHTML = `TRC_IN: ${Math.random().toString(36).slice(2,10)}<br>` + leftLog.innerHTML;
+            rightLog.innerHTML = `AUTH_ERR: 0x${Math.floor(Math.random()*16777215).toString(16)}<br>` + rightLog.innerHTML;
+            if (leftLog.innerHTML.length > 1200) { leftLog.innerHTML = ""; rightLog.innerHTML = ""; }
+        }
+
+        if (progress < 100) {
+            requestAnimationFrame(updateLoop);
+        } else {
+            consoleEl.innerHTML = "<span style='color:white; background:red;'> [ СИСТЕМА УНИЧТОЖЕНА. ПОЛНЫЙ СБРОС ЗАВЕРШЕН ] </span>";
+        }
+    }
+</script>
+
+</body>
+</html>
